@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ankit Sharma — Security Analyst</title>
+<meta name="description" content="Ankit Sharma — Security Analyst. Threat hunting, incident response, SIEM (DNIF Hypercloud, Splunk), DLP, WAF and SOC operations across banking infrastructure." />
+
+<!-- Fonts: distinctive, not generic. Sora (display/body) + JetBrains Mono (terminal/labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   DESIGN TOKENS — "white-hat lab": sterile, corporate, high-tech
+   ============================================================ */
+:root{
+  --bg:#F6F7FA;            /* off-white lab surface */
+  --bg-2:#EEF1F6;
+  --surface:#FFFFFF;
+  --ink:#0B1220;          /* near-black slate text */
+  --ink-2:#243042;
+  --muted:#5C6677;
+  --faint:#8A93A3;
+  --line:#E3E7EF;         /* hairlines */
+  --line-2:#D5DBE6;
+  --blue:#1F5BF0;         /* primary accent */
+  --blue-2:#0EA5E9;       /* cyan secondary */
+  --crimson:#E11D48;      /* alert accent */
+  --shadow-sm:0 1px 2px rgba(11,18,32,.04), 0 2px 8px rgba(11,18,32,.05);
+  --shadow-md:0 10px 30px -12px rgba(11,18,32,.18), 0 4px 12px rgba(31,91,240,.06);
+  --shadow-lg:0 30px 60px -25px rgba(11,18,32,.28);
+  --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans:'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --maxw:1180px;
+  --r:16px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.55;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(31,91,240,.16);color:var(--ink);}
+
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+button{font-family:inherit;cursor:pointer;}
+
+/* ============================================================
+   BACKGROUND LAYERS — 3D canvas, grid, grain
+   ============================================================ */
+#bg{
+  position:fixed; inset:0; width:100%; height:100%;
+  z-index:0; pointer-events:none;       /* never block clicks */
+  background:
+    radial-gradient(1100px 700px at 78% -8%, rgba(31,91,240,.07), transparent 60%),
+    radial-gradient(900px 600px at 8% 12%, rgba(225,29,72,.05), transparent 55%),
+    linear-gradient(180deg, #FAFBFD 0%, var(--bg) 40%, var(--bg-2) 100%);
+}
+.grid-overlay{
+  position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  background-image:
+    linear-gradient(to right, rgba(11,18,32,.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11,18,32,.035) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 80%);
+          mask-image:radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 80%);
+}
+.grain{
+  position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.035; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   CUSTOM CURSOR (desktop only)
+   ============================================================ */
+.cursor-ring,.cursor-dot{
+  position:fixed; top:0; left:0; z-index:9999; pointer-events:none;
+  border-radius:50%; transform:translate(-50%,-50%); mix-blend-mode:multiply;
+}
+.cursor-ring{ width:34px; height:34px; border:1.5px solid rgba(31,91,240,.55);
+  transition:width .18s ease, height .18s ease, border-color .18s ease, background .18s ease; }
+.cursor-dot{ width:5px; height:5px; background:var(--crimson); }
+.cursor-ring.is-active{ width:54px; height:54px; border-color:rgba(225,29,72,.6); background:rgba(31,91,240,.06); }
+@media (hover:none),(pointer:coarse){ .cursor-ring,.cursor-dot{display:none;} }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap{ position:relative; z-index:1; }
+.container{ width:100%; max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+section{ position:relative; padding:clamp(72px,11vw,140px) 0; }
+
+/* Section eyebrow / kicker */
+.kicker{
+  font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--blue); display:inline-flex; align-items:center; gap:10px; margin:0 0 18px;
+}
+.kicker::before{ content:""; width:26px; height:1px; background:linear-gradient(90deg,var(--blue),var(--blue-2)); display:inline-block; }
+.kicker .idx{ color:var(--faint); }
+h2.sec-title{
+  font-size:clamp(28px,4.2vw,46px); font-weight:700; letter-spacing:-.02em; line-height:1.08; margin:0 0 14px;
+}
+.sec-sub{ color:var(--muted); max-width:60ch; font-size:clamp(15px,1.5vw,17px); }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+header.nav{
+  position:sticky; top:0; z-index:50;
+  backdrop-filter:saturate(160%) blur(12px); -webkit-backdrop-filter:saturate(160%) blur(12px);
+  background:rgba(246,247,250,.72);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{ display:flex; align-items:center; justify-content:space-between; height:66px; }
+.brand{ display:flex; align-items:center; gap:11px; font-weight:700; letter-spacing:-.01em; }
+.brand .logo{
+  width:30px; height:30px; border-radius:8px; display:grid; place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--blue-2));
+  box-shadow:0 6px 16px -6px rgba(31,91,240,.6); color:#fff;
+}
+.brand .logo svg{ width:17px; height:17px; }
+.brand b{ font-size:15px; }
+.brand small{ font-family:var(--mono); font-size:11px; color:var(--faint); letter-spacing:.12em; }
+.nav-links{ display:flex; gap:6px; align-items:center; }
+.nav-links a{
+  font-size:13.5px; color:var(--ink-2); padding:9px 13px; border-radius:9px; position:relative;
+  transition:color .2s ease, background .2s ease;
+}
+.nav-links a span.n{ font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-right:6px; }
+.nav-links a:hover{ color:var(--blue); background:rgba(31,91,240,.06); }
+.nav-cta{
+  font-family:var(--mono); font-size:12.5px; padding:9px 15px; border-radius:10px;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--ink);
+  display:inline-flex; align-items:center; gap:8px; transition:.2s ease;
+}
+.nav-cta:hover{ border-color:var(--blue); color:var(--blue); transform:translateY(-1px); box-shadow:var(--shadow-sm); }
+.nav-cta .dot{ width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); }
+.burger{ display:none; width:42px; height:42px; border-radius:10px; border:1px solid var(--line-2); background:var(--surface); }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero{ padding-top:clamp(48px,7vw,84px); padding-bottom:clamp(48px,8vw,110px); }
+.hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(28px,4vw,56px); align-items:center; }
+.hero-eyebrow{
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--blue); display:inline-flex; align-items:center; gap:10px;
+  border:1px solid var(--line); background:rgba(255,255,255,.7); padding:7px 13px; border-radius:999px;
+}
+.hero-eyebrow i{ width:7px; height:7px; border-radius:50%; background:var(--crimson); display:inline-block; animation:pulse 2.4s ease-in-out infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(.7);} }
+
+h1.name{
+  font-size:clamp(44px,8.2vw,92px); line-height:.96; letter-spacing:-.035em; font-weight:800;
+  margin:22px 0 6px; color:var(--ink);
+}
+h1.name .ln{ display:block; }
+.role{ font-size:clamp(18px,2.6vw,26px); font-weight:500; color:var(--ink-2); letter-spacing:-.01em; }
+.role b{ color:var(--blue); font-weight:600; }
+.tagline{ margin:20px 0 0; color:var(--muted); max-width:46ch; font-size:clamp(15px,1.6vw,17px); }
+
+.hero-meta{ display:flex; flex-wrap:wrap; gap:10px 22px; margin:24px 0 0; }
+.hero-meta span{ font-family:var(--mono); font-size:12.5px; color:var(--ink-2); display:inline-flex; align-items:center; gap:8px; }
+.hero-meta span svg{ width:14px; height:14px; color:var(--blue); }
+
+.cta-row{ display:flex; flex-wrap:wrap; gap:12px; margin:30px 0 0; }
+.btn{
+  display:inline-flex; align-items:center; gap:9px; font-size:14.5px; font-weight:500;
+  padding:13px 20px; border-radius:12px; transition:.22s cubic-bezier(.2,.7,.3,1); letter-spacing:-.01em;
+}
+.btn-primary{ background:linear-gradient(135deg,var(--blue),var(--blue-2)); color:#fff; box-shadow:0 12px 26px -12px rgba(31,91,240,.7); }
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 18px 34px -12px rgba(31,91,240,.75); }
+.btn-ghost{ background:var(--surface); border:1px solid var(--line-2); color:var(--ink); }
+.btn-ghost:hover{ border-color:var(--blue); color:var(--blue); transform:translateY(-2px); box-shadow:var(--shadow-sm); }
+.btn svg{ width:16px; height:16px; }
+
+/* ============================================================
+   TERMINAL — the WOW factor (light theme)
+   ============================================================ */
+.terminal{
+  background:var(--surface); border:1px solid var(--line-2); border-radius:14px;
+  box-shadow:var(--shadow-lg); overflow:hidden; position:relative;
+}
+.terminal::after{ /* faint scan sheen */
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(31,91,240,.025), transparent 18%);
+}
+.term-bar{
+  display:flex; align-items:center; gap:8px; padding:11px 14px;
+  background:linear-gradient(180deg,#fff,#f7f9fc); border-bottom:1px solid var(--line);
+}
+.tdot{ width:11px; height:11px; border-radius:50%; }
+.tdot.r{ background:#ff6159; } .tdot.y{ background:#ffbd2e; } .tdot.g{ background:#28c93f; }
+.term-title{ font-family:var(--mono); font-size:12px; color:var(--faint); margin-left:8px; letter-spacing:.04em; }
+.term-title b{ color:var(--ink-2); font-weight:500; }
+.term-pill{ margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--blue); border:1px solid rgba(31,91,240,.25); background:rgba(31,91,240,.06); padding:3px 9px; border-radius:999px; }
+
+.term-body{
+  font-family:var(--mono); font-size:13px; line-height:1.7; color:var(--ink-2);
+  padding:16px 16px 8px; height:clamp(300px,42vh,420px); overflow-y:auto; cursor:text;
+  background:
+    linear-gradient(transparent 0, transparent calc(100% - 1px), rgba(11,18,32,.02) 100%),
+    var(--surface);
+}
+.term-body::-webkit-scrollbar{ width:8px; }
+.term-body::-webkit-scrollbar-thumb{ background:var(--line-2); border-radius:8px; }
+.t-line{ white-space:pre-wrap; word-break:break-word; }
+.t-cmd{ color:var(--ink); }
+.t-cmd .p{ color:var(--blue); }
+.t-cmd .q{ color:var(--crimson); }
+.t-head{ color:var(--blue); font-weight:700; margin-top:6px; }
+.t-key{ color:var(--ink); font-weight:500; }
+.t-acc{ color:var(--crimson); }
+.t-dim{ color:var(--faint); }
+.t-ok{ color:#0f9d58; }
+.t-line .tag{ color:var(--blue-2); }
+
+.term-input-row{ display:flex; align-items:center; gap:8px; padding:6px 0 4px; }
+.term-prompt{ color:var(--blue); white-space:nowrap; }
+.term-prompt .q{ color:var(--crimson); }
+.term-input{
+  flex:0 1 auto; width:1ch; min-width:1ch; max-width:100%;
+  border:none; outline:none; background:transparent; color:var(--ink);
+  font-family:var(--mono); font-size:13px; caret-color:transparent;
+}
+.term-caret{ width:8px; height:16px; background:var(--blue); display:inline-block; animation:blink 1.05s steps(1) infinite; border-radius:1px; }
+@keyframes blink{ 0%,50%{opacity:1;} 50.01%,100%{opacity:0;} }
+
+.term-suggest{ display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+.chip{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-2); background:var(--surface);
+  border:1px solid var(--line-2); padding:6px 11px; border-radius:8px; transition:.18s ease;
+}
+.chip:hover{ border-color:var(--blue); color:var(--blue); transform:translateY(-1px); box-shadow:var(--shadow-sm); }
+.chip .p{ color:var(--blue); }
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid{ display:grid; grid-template-columns:1.3fr .85fr; gap:clamp(28px,4vw,60px); align-items:start; }
+.about-lead{ font-size:clamp(19px,2.3vw,26px); font-weight:500; letter-spacing:-.015em; line-height:1.42; color:var(--ink); }
+.about-lead em{ font-style:normal; color:var(--blue); }
+.about-body{ color:var(--muted); margin-top:18px; font-size:16px; max-width:58ch; }
+.focus-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:24px; box-shadow:var(--shadow-sm); }
+.focus-card h4{ font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); margin:0 0 16px; }
+.focus-list{ list-style:none; margin:0; padding:0; display:grid; gap:13px; }
+.focus-list li{ display:flex; gap:12px; align-items:flex-start; font-size:14.5px; color:var(--ink-2); }
+.focus-list li svg{ width:18px; height:18px; color:var(--blue); flex:none; margin-top:1px; }
+
+/* ============================================================
+   EXPERIENCE — timeline
+   ============================================================ */
+.timeline{ position:relative; margin-top:46px; }
+.timeline::before{ content:""; position:absolute; left:13px; top:8px; bottom:8px; width:2px;
+  background:linear-gradient(180deg,var(--blue),var(--blue-2),transparent); }
+.tl-item{ position:relative; padding:0 0 44px 52px; }
+.tl-item:last-child{ padding-bottom:0; }
+.tl-node{ position:absolute; left:5px; top:4px; width:18px; height:18px; border-radius:50%;
+  background:var(--surface); border:2px solid var(--blue); box-shadow:0 0 0 5px rgba(31,91,240,.1); }
+.tl-item:nth-child(2) .tl-node{ border-color:var(--crimson); box-shadow:0 0 0 5px rgba(225,29,72,.1); }
+.xp-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:24px 26px;
+  box-shadow:var(--shadow-sm); transition:.25s cubic-bezier(.2,.7,.3,1); }
+.xp-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:var(--line-2); }
+.xp-top{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 18px; align-items:baseline; }
+.xp-role{ font-size:clamp(18px,2.2vw,22px); font-weight:600; letter-spacing:-.01em; }
+.xp-co{ color:var(--blue); font-weight:600; }
+.xp-vendor{ font-family:var(--mono); font-size:11.5px; color:var(--faint); }
+.xp-meta{ font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap; display:flex; gap:14px; }
+.xp-meta b{ color:var(--ink-2); font-weight:500; }
+.xp-list{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:11px; }
+.xp-list li{ position:relative; padding-left:22px; color:var(--ink-2); font-size:14.5px; }
+.xp-list li::before{ content:"▸"; position:absolute; left:0; top:0; color:var(--blue); font-size:12px; }
+
+/* ============================================================
+   SKILLS
+   ============================================================ */
+.skills-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:46px; }
+.skill-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:24px;
+  box-shadow:var(--shadow-sm); transition:.25s ease; position:relative; overflow:hidden; }
+.skill-card::before{ content:""; position:absolute; left:0; top:0; height:3px; width:100%;
+  background:linear-gradient(90deg,var(--blue),var(--blue-2)); transform:scaleX(0); transform-origin:left; transition:transform .35s ease; }
+.skill-card:nth-child(2)::before{ background:linear-gradient(90deg,var(--crimson),#fb7185); }
+.skill-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-md); }
+.skill-card:hover::before{ transform:scaleX(1); }
+.skill-head{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.skill-ico{ width:40px; height:40px; border-radius:11px; display:grid; place-items:center;
+  background:linear-gradient(135deg,rgba(31,91,240,.1),rgba(14,165,233,.12)); color:var(--blue); }
+.skill-card:nth-child(2) .skill-ico{ background:linear-gradient(135deg,rgba(225,29,72,.1),rgba(251,113,133,.14)); color:var(--crimson); }
+.skill-ico svg{ width:20px; height:20px; }
+.skill-head h4{ margin:0; font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.skill-head .c{ font-family:var(--mono); font-size:11px; color:var(--faint); }
+.tags{ display:flex; flex-wrap:wrap; gap:8px; }
+.tag-chip{ font-size:12.5px; font-family:var(--mono); color:var(--ink-2); background:var(--bg);
+  border:1px solid var(--line); padding:6px 11px; border-radius:8px; transition:.16s ease; }
+.tag-chip:hover{ border-color:var(--blue); color:var(--blue); }
+
+/* ============================================================
+   CERTS
+   ============================================================ */
+.cert-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:46px; }
+.cert-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:24px;
+  box-shadow:var(--shadow-sm); transition:.25s ease; display:flex; flex-direction:column; }
+.cert-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-md); }
+.cert-badge{ width:46px; height:46px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px;
+  background:linear-gradient(135deg,#fff,#eef2fb); border:1px solid var(--line); color:var(--blue); }
+.cert-badge svg{ width:22px; height:22px; }
+.cert-card.award .cert-badge{ color:var(--crimson); }
+.cert-title{ font-size:16.5px; font-weight:600; letter-spacing:-.01em; line-height:1.3; }
+.cert-org{ font-family:var(--mono); font-size:12px; color:var(--blue); margin:6px 0 14px; }
+.cert-org .yr{ color:var(--faint); }
+.cert-desc{ color:var(--muted); font-size:13.5px; }
+
+/* ============================================================
+   EDUCATION
+   ============================================================ */
+.edu-list{ margin-top:46px; display:grid; gap:14px; }
+.edu-row{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 24px;
+  display:flex; align-items:center; gap:20px; box-shadow:var(--shadow-sm); transition:.22s ease; }
+.edu-row:hover{ transform:translateX(4px); box-shadow:var(--shadow-md); border-color:var(--line-2); }
+.edu-ico{ width:42px; height:42px; border-radius:11px; display:grid; place-items:center; flex:none;
+  background:linear-gradient(135deg,rgba(31,91,240,.09),rgba(14,165,233,.1)); color:var(--blue); }
+.edu-ico svg{ width:20px; height:20px; }
+.edu-main{ flex:1; min-width:0; }
+.edu-deg{ font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.edu-inst{ color:var(--muted); font-size:13.5px; margin-top:2px; }
+.edu-score{ font-family:var(--mono); font-size:13px; text-align:right; white-space:nowrap; }
+.edu-score b{ color:var(--blue); display:block; font-size:15px; }
+.edu-score span{ color:var(--faint); font-size:11.5px; }
+
+/* ============================================================
+   CONTACT + FOOTER
+   ============================================================ */
+#contact .container{ text-align:center; }
+.contact-card{ background:var(--surface); border:1px solid var(--line); border-radius:24px;
+  padding:clamp(36px,5vw,64px); box-shadow:var(--shadow-lg); position:relative; overflow:hidden; }
+.contact-card::before{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(600px 300px at 50% -20%, rgba(31,91,240,.07), transparent 70%); }
+.contact-card h2{ font-size:clamp(30px,4.5vw,50px); font-weight:700; letter-spacing:-.025em; margin:14px 0 8px; }
+.contact-card p{ color:var(--muted); max-width:48ch; margin:0 auto 30px; font-size:16px; }
+.contact-row{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+.contact-grid{ display:flex; flex-wrap:wrap; justify-content:center; gap:14px 30px; margin-top:34px;
+  padding-top:28px; border-top:1px solid var(--line); }
+.contact-grid a,.contact-grid span{ font-family:var(--mono); font-size:13.5px; color:var(--ink-2);
+  display:inline-flex; align-items:center; gap:9px; transition:.18s; }
+.contact-grid a:hover{ color:var(--blue); }
+.contact-grid svg{ width:15px; height:15px; color:var(--blue); }
+
+footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
+.foot-inner{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:center;
+  font-family:var(--mono); font-size:12px; color:var(--faint); }
+.foot-inner b{ color:var(--ink-2); font-weight:500; }
+
+/* ============================================================
+   CLEAN DIGITAL GLITCH (hover) — subtle RGB split
+   ============================================================ */
+.glitch{ position:relative; display:inline-block; }
+.glitch::before,.glitch::after{
+  content:attr(data-text); position:absolute; left:0; top:0; width:100%; height:100%;
+  opacity:0; pointer-events:none; clip-path:inset(0 0 0 0);
+}
+.glitch:hover::before{ color:var(--crimson); animation:gl-a .5s steps(2) 1; transform:translate(-2px,0); opacity:.9; }
+.glitch:hover::after{ color:var(--blue); animation:gl-b .5s steps(2) 1; transform:translate(2px,0); opacity:.9; }
+@keyframes gl-a{ 0%{clip-path:inset(0 0 78% 0);} 25%{clip-path:inset(60% 0 8% 0);} 50%{clip-path:inset(20% 0 55% 0);} 75%{clip-path:inset(85% 0 2% 0);} 100%{clip-path:inset(0 0 100% 0); opacity:0;} }
+@keyframes gl-b{ 0%{clip-path:inset(82% 0 4% 0);} 25%{clip-path:inset(10% 0 70% 0);} 50%{clip-path:inset(55% 0 22% 0);} 75%{clip-path:inset(4% 0 88% 0);} 100%{clip-path:inset(100% 0 0 0); opacity:0;} }
+
+/* ============================================================
+   SCROLL REVEAL (works even if GSAP fails — content visible by default,
+   JS only hides+animates AFTER libraries confirm loaded)
+   ============================================================ */
+.reveal-armed{ opacity:0; transform:translateY(26px); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:980px){
+  .hero-grid{ grid-template-columns:1fr; gap:36px; }
+  .about-grid{ grid-template-columns:1fr; }
+  .skills-grid,.cert-grid{ grid-template-columns:1fr 1fr; }
+  .nav-links{ display:none; }
+  .burger{ display:grid; place-items:center; }
+}
+@media (max-width:640px){
+  .container{ padding:0 18px; }
+  .skills-grid,.cert-grid{ grid-template-columns:1fr; }
+  .xp-meta{ white-space:normal; }
+  .edu-row{ flex-wrap:wrap; }
+  .edu-score{ text-align:left; }
+  .hero-meta{ gap:8px 16px; }
+  #bg{ opacity:.85; }      /* lighten 3D weight on small screens */
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001ms !important; transition-duration:.05ms !important; }
+  html{ scroll-behavior:auto; }
+}
+
+/* Mobile nav drawer */
+.drawer{ position:fixed; inset:0; z-index:60; background:rgba(246,247,250,.96);
+  backdrop-filter:blur(8px); display:none; flex-direction:column; padding:90px 28px 28px; }
+.drawer.open{ display:flex; }
+.drawer a{ font-size:22px; font-weight:600; padding:16px 0; border-bottom:1px solid var(--line); letter-spacing:-.01em; }
+.drawer a span{ font-family:var(--mono); font-size:13px; color:var(--blue); margin-right:12px; }
+.drawer .close{ position:absolute; top:22px; right:22px; width:44px; height:44px; border-radius:11px;
+  border:1px solid var(--line-2); background:var(--surface); font-size:20px; }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND LAYERS -->
+<canvas id="bg"></canvas>
+<div class="grid-overlay"></div>
+<div class="grain"></div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-ring" id="cring"></div>
+<div class="cursor-dot" id="cdot"></div>
+
+<div class="wrap">
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>
+          <b>Ankit Sharma</b><br/>
+          <small>SEC&nbsp;OPS&nbsp;//&nbsp;ANALYST</small>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#about"><span class="n">01</span>About</a>
+        <a href="#experience"><span class="n">02</span>Experience</a>
+        <a href="#skills"><span class="n">03</span>Skills</a>
+        <a href="#certs"><span class="n">04</span>Certifications</a>
+        <a href="#education"><span class="n">05</span>Education</a>
+      </nav>
+      <a href="#contact" class="nav-cta"><span class="dot"></span>Available for work</a>
+      <button class="burger" id="burger" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="drawer" id="drawer">
+    <button class="close" id="drawerClose" aria-label="Close menu">✕</button>
+    <a href="#about" data-close><span>01</span>About</a>
+    <a href="#experience" data-close><span>02</span>Experience</a>
+    <a href="#skills" data-close><span>03</span>Skills</a>
+    <a href="#certs" data-close><span>04</span>Certifications</a>
+    <a href="#education" data-close><span>05</span>Education</a>
+    <a href="#contact" data-close><span>06</span>Contact</a>
+  </div>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <!-- Left -->
+        <div class="hero-left">
+          <span class="hero-eyebrow"><i></i>White-Hat&nbsp;Security&nbsp;Analyst</span>
+          <h1 class="name glitch" data-text="ANKIT SHARMA">
+            <span class="ln">ANKIT</span>
+            <span class="ln">SHARMA</span>
+          </h1>
+          <div class="role"><b>Security Analyst</b> — Threat Hunting · Incident Response · SOC</div>
+          <p class="tagline">Dedicated Security Analyst with hands-on experience in threat hunting, incident response, and regulatory compliance across banking infrastructure.</p>
+
+          <div class="hero-meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Noida, UP · India</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>sharmarishu8969@gmail.com</span>
+          </div>
+
+          <div class="cta-row">
+            <a href="#contact" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+              Get in touch
+            </a>
+            <a href="#experience" class="btn btn-ghost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+              View experience
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: TERMINAL -->
+        <div class="hero-right">
+          <div class="terminal" id="terminal">
+            <div class="term-bar">
+              <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+              <span class="term-title"><b>ankit</b>@secops: ~ — zsh</span>
+              <span class="term-pill">● LIVE</span>
+            </div>
+            <div class="term-body" id="termBody">
+              <div class="term-input-row" id="inputRow">
+                <span class="term-prompt">ankit@secops<span class="q">:~$</span></span>
+                <input class="term-input" id="termInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input" />
+                <span class="term-caret" id="caret"></span>
+              </div>
+            </div>
+          </div>
+          <div class="term-suggest" id="suggest">
+            <button class="chip" data-cmd="whoami"><span class="p">$</span> whoami</button>
+            <button class="chip" data-cmd="ls skills"><span class="p">$</span> ls skills</button>
+            <button class="chip" data-cmd="cat experience.txt"><span class="p">$</span> cat experience.txt</button>
+            <button class="chip" data-cmd="certs"><span class="p">$</span> certs</button>
+            <button class="chip" data-cmd="help"><span class="p">$</span> help</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <span class="kicker"><span class="idx">01</span> / About</span>
+      <div class="about-grid">
+        <div>
+          <h2 class="sec-title">Defending banking infrastructure, one signal at a time.</h2>
+          <p class="about-lead">I monitor, hunt, and respond across <em>SIEM, EDR, DLP and WAF</em> stacks — turning noisy telemetry into confirmed, actioned incidents.</p>
+          <p class="about-body">Proficient in SIEM platforms (DNIF Hypercloud, Splunk), endpoint protection, DLP, and WAF technologies. Proven ability to develop and fine-tune detection use cases, perform RBI KRI reporting, and drive SOC efficiency.</p>
+        </div>
+        <div class="focus-card">
+          <h4>// Core Focus</h4>
+          <ul class="focus-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Proactive threat hunting & anomaly detection</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Real-time SIEM monitoring & alert triage</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-6 0v4"/><rect x="5" y="9" width="14" height="11" rx="2"/></svg>Use-case development & false-positive tuning</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>RBI KRI reporting & regulatory compliance</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22v-2a4 4 0 0 0-8 0v2"/><circle cx="12" cy="8" r="4"/></svg>Incident response & cross-team remediation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="container">
+      <span class="kicker"><span class="idx">02</span> / Experience</span>
+      <h2 class="sec-title">Work history</h2>
+      <p class="sec-sub">Security operations roles delivered for Paytm Bank's banking infrastructure.</p>
+
+      <div class="timeline">
+        <!-- Job 1 -->
+        <div class="tl-item">
+          <span class="tl-node"></span>
+          <div class="xp-card">
+            <div class="xp-top">
+              <div>
+                <div class="xp-role"><span class="xp-co">Paytm Bank</span> — Security Analyst</div>
+              </div>
+              <div class="xp-meta"><span><b>Jan 2026 – Present</b></span><span>Noida, UP</span></div>
+            </div>
+            <ul class="xp-list">
+              <li>Monitor and analyze security events in real time using SIEM tools to detect potential threats.</li>
+              <li>Create, fine-tune, and optimize SIEM use cases to improve detection accuracy and reduce false positives.</li>
+              <li>Conduct proactive threat hunting to identify hidden threats and anomalous network behavior.</li>
+              <li>Investigate alerts, perform root cause analysis, and escalate confirmed incidents per defined procedures.</li>
+              <li>Manage compliance monitoring ensuring logs and alerts align with regulatory security standards.</li>
+              <li>Collaborate with incident response and IT teams to contain and remediate security incidents.</li>
+            </ul>
+          </div>
+        </div>
+        <!-- Job 2 -->
+        <div class="tl-item">
+          <span class="tl-node"></span>
+          <div class="xp-card">
+            <div class="xp-top">
+              <div>
+                <div class="xp-role"><span class="xp-co">Paytm Bank</span> — Security Analyst</div>
+                <div class="xp-vendor">Vendor: Gruve.ai</div>
+              </div>
+              <div class="xp-meta"><span><b>Dec 2024 – Dec 2025</b></span><span>Noida, UP</span></div>
+            </div>
+            <ul class="xp-list">
+              <li>Conducted advanced threat hunting across Paytm Bank's infrastructure using DNIF SIEM, Akamai WAF, and FireEye.</li>
+              <li>Monitored real-time alerts via DNIF SIEM; fine-tuned detection rules to enhance threat visibility and reduce noise.</li>
+              <li>Performed quarterly analysis and reporting of RBI-mandated Key Risk Indicators (KRIs) for regulatory compliance.</li>
+              <li>Managed DLP strategies and brand monitoring operations using Izoolab & CloudSEK to protect sensitive data.</li>
+              <li>Utilized Trend Micro Apex One (EDR) and IPS/IDS for endpoint and network intrusion prevention.</li>
+              <li>Completed Splunk Security Operations & Defense Analyst certification; enabled cross-SIEM threat correlation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="container">
+      <span class="kicker"><span class="idx">03</span> / Capabilities</span>
+      <h2 class="sec-title">Skills & toolchain</h2>
+      <p class="sec-sub">The detection, response and intelligence stack used day to day.</p>
+
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-head">
+            <span class="skill-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <div><h4>Core Skills</h4><span class="c">detection · response</span></div>
+          </div>
+          <div class="tags">
+            <span class="tag-chip">Threat Hunting</span>
+            <span class="tag-chip">Incident Response</span>
+            <span class="tag-chip">Log Analysis & Correlation</span>
+            <span class="tag-chip">Use Case Development</span>
+            <span class="tag-chip">RBI KRI Reporting</span>
+            <span class="tag-chip">Brand Monitoring</span>
+            <span class="tag-chip">Vulnerability Assessment</span>
+            <span class="tag-chip">Endpoint Protection (EDR)</span>
+          </div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-head">
+            <span class="skill-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg></span>
+            <div><h4>Tools & Platforms</h4><span class="c">SIEM · EDR · DLP · WAF</span></div>
+          </div>
+          <div class="tags">
+            <span class="tag-chip">DNIF Hypercloud</span>
+            <span class="tag-chip">Splunk Enterprise Security</span>
+            <span class="tag-chip">Trend Micro Apex One / IPS</span>
+            <span class="tag-chip">Forcepoint DLP</span>
+            <span class="tag-chip">Akamai WAF</span>
+            <span class="tag-chip">FireEye ATP</span>
+            <span class="tag-chip">Izoolab</span>
+            <span class="tag-chip">CloudSEK</span>
+          </div>
+        </div>
+
+        <div class="skill-card">
+          <div class="skill-head">
+            <span class="skill-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+            <div><h4>Soft Skills</h4><span class="c">how the work ships</span></div>
+          </div>
+          <div class="tags">
+            <span class="tag-chip">Analytical Thinking</span>
+            <span class="tag-chip">Incident Documentation</span>
+            <span class="tag-chip">Cross-team Collaboration</span>
+            <span class="tag-chip">Attention to Detail</span>
+            <span class="tag-chip">Time Management</span>
+            <span class="tag-chip">Adaptability</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTS -->
+  <section id="certs">
+    <div class="container">
+      <span class="kicker"><span class="idx">04</span> / Credentials</span>
+      <h2 class="sec-title">Certifications & awards</h2>
+
+      <div class="cert-grid">
+        <div class="cert-card award">
+          <span class="cert-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></span>
+          <div class="cert-title">Certificate of Appreciation — Disaster Recovery Drill</div>
+          <div class="cert-org">Paytm Bank <span class="yr">· March 2025</span></div>
+          <div class="cert-desc">Recognized by CEO & CIO/CTO for exemplary efforts in PPBL's 2nd 24+ Hour Full Disaster Recovery Drill. Contributed to business continuity and IT resilience through extended multi-phase recovery operations.</div>
+        </div>
+
+        <div class="cert-card">
+          <span class="cert-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <div class="cert-title">Security Operations & Defense Analyst</div>
+          <div class="cert-org">Splunk (eLearning) <span class="yr">· 2025</span></div>
+          <div class="cert-desc">Hands-on exposure to SIEM-driven threat detection, event correlation, and SOC workflows. Enhanced cross-platform expertise by aligning Splunk methodologies with DNIF Hypercloud operations.</div>
+        </div>
+
+        <div class="cert-card">
+          <span class="cert-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div class="cert-title">Certified Ethical Hacker v12 (CEH)</div>
+          <div class="cert-org">EC-Council <span class="yr">· 2024</span></div>
+          <div class="cert-desc">Proficient in ethical hacking methodologies: footprinting, scanning, enumeration, and web application security. Hands-on experience with penetration testing, malware threats, and countermeasures via CEH iLabs.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="container">
+      <span class="kicker"><span class="idx">05</span> / Education</span>
+      <h2 class="sec-title">Academic background</h2>
+
+      <div class="edu-list">
+        <div class="edu-row">
+          <span class="edu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></svg></span>
+          <div class="edu-main">
+            <div class="edu-deg">Bachelor of Computer Application (BCA)</div>
+            <div class="edu-inst">Veer Kunwar Singh University, Ara, Bihar · 2024</div>
+          </div>
+          <div class="edu-score"><b>7.0/10</b><span>CGPA</span></div>
+        </div>
+
+        <div class="edu-row">
+          <span class="edu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span>
+          <div class="edu-main">
+            <div class="edu-deg">Higher Secondary (XII)</div>
+            <div class="edu-inst">Jawahar Lal Nehru College, Dehri-on-Sone · 2021</div>
+          </div>
+          <div class="edu-score"><b>6.2/10</b><span>Score</span></div>
+        </div>
+
+        <div class="edu-row">
+          <span class="edu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span>
+          <div class="edu-main">
+            <div class="edu-deg">Secondary (X)</div>
+            <div class="edu-inst">Sun Beam Public School, Dehri-on-Sone · 2019</div>
+          </div>
+          <div class="edu-score"><b>8.7/10</b><span>Score</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-card">
+        <span class="kicker" style="justify-content:center"><span class="idx">06</span> / Contact</span>
+        <h2 class="glitch" data-text="Let's secure something.">Let's secure something.</h2>
+        <p>Open to Security Analyst & SOC opportunities. Reach out for threat hunting, incident response, or SIEM engineering work.</p>
+        <div class="contact-row">
+          <a href="mailto:sharmarishu8969@gmail.com" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
+            Email Ankit
+          </a>
+          <a href="https://linkedin.com/in/ankit-sharma-6726101a4" target="_blank" rel="noopener" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+        </div>
+        <div class="contact-grid">
+          <a href="mailto:sharmarishu8969@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>sharmarishu8969@gmail.com</a>
+          <a href="tel:+918851533405"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>+91 8851533405</a>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Noida, Uttar Pradesh</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-inner">
+      <span>© <span id="yr"></span> <b>Ankit Sharma</b> · Security Analyst</span>
+      <span>Built clean · white-hat lab edition</span>
+    </div>
+  </footer>
+
+</div><!-- /.wrap -->
+
+<!-- ============================================================
+     LIBRARIES (cdnjs only) — Three.js r128 (UMD global) + GSAP
+     ============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+"use strict";
+/* ============================================================
+   0. UTILITIES + STATE
+   ============================================================ */
+document.getElementById('yr').textContent = new Date().getFullYear();
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+const pointer = { x: 0, y: 0, tx: 0, ty: 0 };   // normalized -1..1
+let scrollProg = 0;
+
+window.addEventListener('mousemove', (e) => {
+  pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+}, { passive: true });
+
+window.addEventListener('scroll', () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  scrollProg = max > 0 ? window.scrollY / max : 0;
+}, { passive: true });
+
+/* ============================================================
+   1. THREE.JS SCENE — white-hat lab: node network + glass core
+   ============================================================ */
+(function initThree() {
+  if (typeof THREE === 'undefined') return;          // graceful: white bg stays
+  const canvas = document.getElementById('bg');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) { return; }
+
+  const small = window.innerWidth < 768;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+  if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 17);
+
+  // ---- light environment so silver / glass read on white ----
+  try {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 128);
+    grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.5, '#e8eefc'); grd.addColorStop(1, '#dfe6f2');
+    g.fillStyle = grd; g.fillRect(0, 0, 256, 128);
+    const envTex = new THREE.CanvasTexture(c);
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromEquirectangular(envTex).texture;
+    envTex.dispose(); pmrem.dispose();
+  } catch (e) { /* lights still cover it */ }
+
+  // ---- lights ----
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe5ee, 1.05));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.15); dir.position.set(5, 9, 7); scene.add(dir);
+  const pl1 = new THREE.PointLight(0x1f5bf0, 16, 40); pl1.position.set(-7, 3, 5); scene.add(pl1);
+  const pl2 = new THREE.PointLight(0xe11d48, 11, 40); pl2.position.set(7, -3, -2); scene.add(pl2);
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const BLUE = 0x1f5bf0, CRIMSON = 0xe11d48;
+
+  // ---- rigid node network (lines computed once; whole group animates) ----
+  const NODE_COUNT = small ? 13 : 26;
+  const SPREAD = 11;
+  const nodes = [];
+  const nodeMat = new THREE.MeshPhysicalMaterial({ color: 0xccd4e3, metalness: 0.15, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+  const blueDot = new THREE.MeshStandardMaterial({ color: BLUE, emissive: BLUE, emissiveIntensity: 0.7, roughness: 0.4, metalness: 0.1 });
+  const redDot = new THREE.MeshStandardMaterial({ color: CRIMSON, emissive: CRIMSON, emissiveIntensity: 0.7, roughness: 0.4, metalness: 0.1 });
+  const nodeGeo = new THREE.IcosahedronGeometry(0.16, 0);
+  const dotGeo = new THREE.SphereGeometry(0.13, 16, 16);
+
+  for (let i = 0; i < NODE_COUNT; i++) {
+    const v = new THREE.Vector3(
+      (Math.random() - 0.5) * SPREAD * 1.7,
+      (Math.random() - 0.5) * SPREAD,
+      (Math.random() - 0.5) * SPREAD * 0.9
+    );
+    let mesh;
+    const r = Math.random();
+    if (r < 0.16) mesh = new THREE.Mesh(dotGeo, blueDot);
+    else if (r < 0.26) mesh = new THREE.Mesh(dotGeo, redDot);
+    else { mesh = new THREE.Mesh(nodeGeo, nodeMat); mesh.scale.setScalar(0.7 + Math.random() * 0.9); }
+    mesh.position.copy(v);
+    root.add(mesh);
+    nodes.push(v);
+  }
+
+  // connect near neighbours
+  const linePts = [], redPts = [];
+  const THRESH = small ? 5.0 : 4.6;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (nodes[i].distanceTo(nodes[j]) < THRESH) {
+        const arr = Math.random() < 0.18 ? redPts : linePts;
+        arr.push(nodes[i].x, nodes[i].y, nodes[i].z, nodes[j].x, nodes[j].y, nodes[j].z);
+      }
+    }
+  }
+  function makeLines(pts, color, op) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: op });
+    const l = new THREE.LineSegments(g, m); root.add(l); return m;
+  }
+  const blueLineMat = makeLines(linePts, BLUE, 0.22);
+  const redLineMat = makeLines(redPts, CRIMSON, 0.22);
+
+  // ---- central glass core (wireframe shell + glassy inner) ----
+  const coreGroup = new THREE.Group(); root.add(coreGroup);
+  const shellGeo = new THREE.IcosahedronGeometry(2.5, 1);
+  const wire = new THREE.LineSegments(
+    new THREE.WireframeGeometry(shellGeo),
+    new THREE.LineBasicMaterial({ color: BLUE, transparent: true, opacity: 0.4 })
+  );
+  coreGroup.add(wire);
+  const glass = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.9, 2),
+    new THREE.MeshPhysicalMaterial({ color: 0xdce8ff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, reflectivity: 0.9 })
+  );
+  coreGroup.add(glass);
+
+  // ---- floating "server" slabs (light silver) ----
+  const servers = [];
+  const serverMat = new THREE.MeshPhysicalMaterial({ color: 0xdfe5ee, metalness: 0.25, roughness: 0.5, clearcoat: 0.4 });
+  const SERVER_N = small ? 2 : 4;
+  for (let i = 0; i < SERVER_N; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.45, 1.0), serverMat);
+    m.position.set((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 7 - 2);
+    m.rotation.set(Math.random(), Math.random(), Math.random());
+    m.userData.sp = 0.2 + Math.random() * 0.4;
+    m.userData.off = Math.random() * 6.28;
+    root.add(m); servers.push(m);
+  }
+
+  // ---- particle dust for depth ----
+  const PCOUNT = small ? 220 : 620;
+  const pPos = new Float32Array(PCOUNT * 3);
+  for (let i = 0; i < PCOUNT * 3; i++) pPos[i] = (Math.random() - 0.5) * 38;
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pPos, 3));
+  const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x9fb0cf, size: 0.05, transparent: true, opacity: 0.5, sizeAttenuation: true }));
+  scene.add(points);
+
+  // ---- resize ----
+  function onResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener('resize', onResize, { passive: true });
+
+  // ---- pause when tab hidden ----
+  let running = true;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) loop(); });
+
+  // ---- animation loop ----
+  const clock = new THREE.Clock();
+  const pAmp = REDUCED ? 0.04 : 0.18;
+  function loop() {
+    if (!running) return;
+    requestAnimationFrame(loop);
+    const t = clock.getElapsedTime();
+
+    // mouse parallax (eased)
+    pointer.x += (pointer.tx - pointer.x) * 0.05;
+    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    root.rotation.y = pointer.x * pAmp + t * 0.04 + scrollProg * Math.PI * 0.55;
+    root.rotation.x = pointer.y * pAmp * 0.6 + Math.sin(t * 0.2) * 0.04;
+    camera.position.z = 17 - scrollProg * 3.2;
+    camera.position.y = -pointer.y * 0.6;
+
+    // core life
+    coreGroup.rotation.y = t * 0.18;
+    coreGroup.rotation.x = t * 0.1;
+    const pulse = 1 + Math.sin(t * 1.4) * 0.03;
+    glass.scale.setScalar(pulse);
+
+    // line shimmer
+    blueLineMat.opacity = 0.16 + Math.abs(Math.sin(t * 0.6)) * 0.12;
+    redLineMat.opacity = 0.14 + Math.abs(Math.sin(t * 0.6 + 1.5)) * 0.12;
+
+    // servers bob
+    for (const s of servers) {
+      s.rotation.x += 0.0015 * s.userData.sp;
+      s.rotation.y += 0.002 * s.userData.sp;
+      s.position.y += Math.sin(t * s.userData.sp + s.userData.off) * 0.004;
+    }
+    points.rotation.y = t * 0.012;
+
+    renderer.render(scene, camera);
+  }
+  loop();
+})();
+
+/* ============================================================
+   2. INTERACTIVE TERMINAL
+   ============================================================ */
+(function initTerminal() {
+  const body = document.getElementById('termBody');
+  const inputRow = document.getElementById('inputRow');
+  const input = document.getElementById('termInput');
+  const caret = document.getElementById('caret');
+  const suggest = document.getElementById('suggest');
+  if (!body || !input) return;
+
+  // ---- résumé data (single source of truth, faithful to resume) ----
+  const D = {
+    name: 'Ankit Sharma',
+    role: 'Security Analyst',
+    location: 'Noida, Uttar Pradesh, India',
+    email: 'sharmarishu8969@gmail.com',
+    phone: '+91 8851533405',
+    linkedin: 'linkedin.com/in/ankit-sharma-6726101a4',
+    summary: 'Dedicated Security Analyst with hands-on experience in threat hunting, incident response, and regulatory compliance across banking infrastructure. Proficient in SIEM platforms (DNIF Hypercloud, Splunk), endpoint protection, DLP, and WAF technologies. Proven ability to develop and fine-tune detection use cases, perform RBI KRI reporting, and drive SOC efficiency.'
+  };
+
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  let isTyping = false, skip = false;
+  const history = [];
+  let hIdx = -1;
+
+  function scrollBottom() { body.scrollTop = body.scrollHeight; }
+  function sizeInput() { input.style.width = (input.value.length + 1) + 'ch'; }
+  input.addEventListener('input', sizeInput);
+  sizeInput();
+
+  // type a single line (text only) with optional css class
+  async function typeLine(text, cls) {
+    const div = document.createElement('div');
+    div.className = 't-line ' + (cls || '');
+    body.insertBefore(div, inputRow);
+    if (REDUCED) { div.textContent = text; scrollBottom(); return; }
+    for (let i = 0; i < text.length; i++) {
+      div.textContent += text[i];
+      if (skip) { div.textContent = text; break; }
+      if (i % 2 === 0) scrollBottom();
+      await sleep(6 + Math.random() * 12);
+    }
+    scrollBottom();
+  }
+
+  // print an echoed command line instantly (with prompt)
+  function echoCommand(cmd) {
+    const div = document.createElement('div');
+    div.className = 't-line t-cmd';
+    div.innerHTML = '<span class="p">ankit@secops</span><span class="q">:~$</span> ' + escapeHtml(cmd);
+    body.insertBefore(div, inputRow);
+    scrollBottom();
+  }
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  async function typeBlock(lines) {
+    isTyping = true; skip = false; setCaret(false);
+    for (const ln of lines) {
+      if (typeof ln === 'string') await typeLine(ln, '');
+      else await typeLine(ln.t, ln.c);
+      if (!skip && !REDUCED) await sleep(30);
+    }
+    isTyping = false; skip = false; setCaret(true); input.focus();
+    scrollBottom();
+  }
+  function setCaret(on) { caret.style.display = on ? 'inline-block' : 'none'; }
+
+  // ---- command outputs (data only) ----
+  function out(cmd) {
+    const c = cmd.trim().toLowerCase();
+    switch (c) {
+      case '': return [];
+
+      case 'help': return [
+        { t: 'Available commands', c: 't-head' },
+        { t: '  whoami              bio & identity', c: 't-key' },
+        { t: '  ls skills           core skills, tools & platforms', c: 't-key' },
+        { t: '  cat experience.txt  work history', c: 't-key' },
+        { t: '  cat education.txt   academic background', c: 't-key' },
+        { t: '  certs               certifications & awards', c: 't-key' },
+        { t: '  contact             how to reach Ankit', c: 't-key' },
+        { t: '  banner              reprint header', c: 't-key' },
+        { t: '  clear               clear the screen', c: 't-key' },
+        { t: 'Tip: use ↑ / ↓ for command history.', c: 't-dim' }
+      ];
+
+      case 'whoami':
+      case 'about': return [
+        { t: D.name + ' — ' + D.role, c: 't-head' },
+        { t: 'Location : ' + D.location, c: 't-key' },
+        { t: 'Email    : ' + D.email, c: 't-key' },
+        '',
+        D.summary
+      ];
+
+      case 'ls skills':
+      case 'ls':
+      case 'skills': return [
+        { t: 'core/', c: 't-head' },
+        '  Threat Hunting   Incident Response   Log Analysis & Correlation',
+        '  Use Case Development   RBI KRI Reporting   Brand Monitoring',
+        '  Vulnerability Assessment   Endpoint Protection (EDR)',
+        { t: 'siem/', c: 't-head' },
+        '  DNIF Hypercloud   Splunk Enterprise Security',
+        { t: 'endpoint-dlp-network/', c: 't-head' },
+        '  Trend Micro Apex One (IPS/IDS)   Forcepoint DLP   Akamai WAF   FireEye ATP',
+        { t: 'brand-intel/', c: 't-head' },
+        '  Izoolab   CloudSEK'
+      ];
+
+      case 'cat experience.txt':
+      case 'experience': return [
+        { t: '[1] Security Analyst — Paytm Bank', c: 't-head' },
+        { t: '    Jan 2026 – Present · Noida, UP', c: 't-dim' },
+        '    ▸ Real-time SIEM monitoring & analysis to detect potential threats.',
+        '    ▸ Create, fine-tune & optimize SIEM use cases to cut false positives.',
+        '    ▸ Proactive threat hunting for hidden threats & anomalous behavior.',
+        '    ▸ Alert investigation, root cause analysis & incident escalation.',
+        '    ▸ Compliance monitoring aligned to regulatory security standards.',
+        '    ▸ Collaborate with IR & IT teams to contain and remediate incidents.',
+        '',
+        { t: '[2] Security Analyst — Paytm Bank  (Vendor: Gruve.ai)', c: 't-head' },
+        { t: '    Dec 2024 – Dec 2025 · Noida, UP', c: 't-dim' },
+        '    ▸ Advanced threat hunting via DNIF SIEM, Akamai WAF & FireEye.',
+        '    ▸ Real-time alert monitoring; detection-rule tuning to reduce noise.',
+        '    ▸ Quarterly RBI-mandated KRI analysis & reporting for compliance.',
+        '    ▸ DLP & brand monitoring with Izoolab & CloudSEK.',
+        '    ▸ Trend Micro Apex One (EDR) + IPS/IDS for endpoint & network defense.',
+        '    ▸ Completed Splunk SOC & Defense Analyst cert; cross-SIEM correlation.'
+      ];
+
+      case 'cat education.txt':
+      case 'education': return [
+        { t: 'BCA — Veer Kunwar Singh University, Ara, Bihar', c: 't-key' },
+        { t: '   2024 · CGPA 7.0/10', c: 't-dim' },
+        { t: 'Higher Secondary (XII) — Jawahar Lal Nehru College, Dehri-on-Sone', c: 't-key' },
+        { t: '   2021 · 6.2/10', c: 't-dim' },
+        { t: 'Secondary (X) — Sun Beam Public School, Dehri-on-Sone', c: 't-key' },
+        { t: '   2019 · 8.7/10', c: 't-dim' }
+      ];
+
+      case 'certs':
+      case 'certifications': return [
+        { t: '★ Certificate of Appreciation — Disaster Recovery Drill', c: 't-acc' },
+        { t: '   Paytm Bank · March 2025', c: 't-dim' },
+        '   Recognized by CEO & CIO/CTO for PPBL\'s 2nd 24+ Hour Full DR Drill.',
+        { t: '✔ Security Operations & Defense Analyst (eLearning)', c: 't-head' },
+        { t: '   Splunk · 2025', c: 't-dim' },
+        '   SIEM-driven detection, event correlation & SOC workflows.',
+        { t: '✔ Certified Ethical Hacker v12 (CEH)', c: 't-head' },
+        { t: '   EC-Council · 2024', c: 't-dim' },
+        '   Footprinting, scanning, enumeration, web app security, pentesting.'
+      ];
+
+      case 'contact': return [
+        { t: 'Let\'s connect.', c: 't-head' },
+        { t: 'email    : ' + D.email, c: 't-key' },
+        { t: 'phone    : ' + D.phone, c: 't-key' },
+        { t: 'linkedin : ' + D.linkedin, c: 't-key' },
+        { t: 'location : ' + D.location, c: 't-key' }
+      ];
+
+      case 'banner': return banner();
+
+      case 'sudo':
+      case 'sudo su': return [
+        { t: 'Permission denied: this lab runs least-privilege.', c: 't-acc' },
+        { t: 'White-hat access only. Nice try. ;)', c: 't-dim' }
+      ];
+
+      case 'ls -la':
+      case 'ls -a': return [
+        { t: 'drwxr-xr-x  whoami   ls skills   cat experience.txt', c: 't-dim' },
+        { t: 'drwxr-xr-x  cat education.txt   certs   contact', c: 't-dim' }
+      ];
+
+      default: return [
+        { t: 'command not found: ' + cmd, c: 't-acc' },
+        { t: 'type `help` to list available commands.', c: 't-dim' }
+      ];
+    }
+  }
+
+  function banner() {
+    return [
+      { t: '   _   _   _ _  _____ _____ ', c: 't-head' },
+      { t: '  /_\\ | \\| | |/ /_ _|_   _|  Security Analyst', c: 't-head' },
+      { t: ' / _ \\| .` | \' < | |  | |    SOC · Threat Hunting · IR', c: 't-head' },
+      { t: '/_/ \\_\\_|\\_|_|\\_\\___| |_|    ' + D.location, c: 't-head' },
+      { t: "Welcome. Type 'help' to explore, or tap a command below.", c: 't-dim' }
+    ];
+  }
+
+  // ---- run a command ----
+  async function run(cmd) {
+    if (isTyping) { skip = true; return; }
+    echoCommand(cmd);
+    history.unshift(cmd); hIdx = -1;
+    if (cmd.trim().toLowerCase() === 'clear') {
+      body.querySelectorAll('.t-line').forEach(n => n.remove());
+      return;
+    }
+    await typeBlock(out(cmd));
+  }
+
+  // ---- input handling ----
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (isTyping) { skip = true; return; }
+      const v = input.value; input.value = ''; sizeInput();
+      run(v);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (history.length) { hIdx = Math.min(hIdx + 1, history.length - 1); input.value = history[hIdx]; sizeInput(); }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (hIdx > 0) { hIdx--; input.value = history[hIdx]; }
+      else { hIdx = -1; input.value = ''; }
+      sizeInput();
+    }
+  });
+
+  // focus input when clicking anywhere in terminal body
+  body.addEventListener('click', () => { if (!isTyping) input.focus(); });
+
+  // suggestion chips
+  suggest.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip'); if (!btn) return;
+    const cmd = btn.getAttribute('data-cmd');
+    if (isTyping) { skip = true; return; }
+    input.focus(); run(cmd);
+  });
+
+  // ---- boot sequence ----
+  (async function boot() {
+    await sleep(450);
+    await typeBlock(banner());
+  })();
+})();
+
+/* ============================================================
+   3. CUSTOM CURSOR
+   ============================================================ */
+(function initCursor() {
+  if (isTouch || REDUCED) return;
+  const ring = document.getElementById('cring');
+  const dot = document.getElementById('cdot');
+  let rx = 0, ry = 0, mx = 0, my = 0;
+  document.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  });
+  function follow() {
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(follow);
+  }
+  follow();
+  const hot = 'a, button, .chip, .tag-chip, .xp-card, .skill-card, .cert-card, .edu-row, .terminal';
+  document.querySelectorAll(hot).forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('is-active'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('is-active'));
+  });
+})();
+
+/* ============================================================
+   4. SCROLL REVEALS (GSAP if available, else IntersectionObserver)
+   Content is visible by default; we only arm/hide AFTER confirming a tool.
+   ============================================================ */
+(function initReveals() {
+  const targets = document.querySelectorAll(
+    '#about .about-grid > *, .sec-title, .kicker, .sec-sub, .tl-item, .skill-card, .cert-card, .edu-row, .contact-card'
+  );
+  if (!targets.length) return;
+
+  if (window.gsap && window.ScrollTrigger && !REDUCED) {
+    gsap.registerPlugin(ScrollTrigger);
+    targets.forEach(el => {
+      gsap.from(el, {
+        opacity: 0, y: 28, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' }
+      });
+    });
+    // hero intro
+    gsap.from('#hero .hero-eyebrow, #hero .name .ln, #hero .role, #hero .tagline, #hero .hero-meta, #hero .cta-row', {
+      opacity: 0, y: 24, duration: 0.7, stagger: 0.08, ease: 'power3.out', delay: 0.1
+    });
+    gsap.from('#hero .terminal', { opacity: 0, y: 30, scale: 0.98, duration: 0.8, ease: 'power3.out', delay: 0.25 });
+  } else if (!REDUCED && 'IntersectionObserver' in window) {
+    targets.forEach(el => el.classList.add('reveal-armed'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.style.transition = 'opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1)';
+          en.target.style.opacity = '1';
+          en.target.style.transform = 'none';
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(el => io.observe(el));
+  }
+})();
+
+/* ============================================================
+   5. MOBILE NAV DRAWER
+   ============================================================ */
+(function initDrawer() {
+  const burger = document.getElementById('burger');
+  const drawer = document.getElementById('drawer');
+  const close = document.getElementById('drawerClose');
+  if (!burger || !drawer) return;
+  const openD = () => drawer.classList.add('open');
+  const closeD = () => drawer.classList.remove('open');
+  burger.addEventListener('click', openD);
+  close.addEventListener('click', closeD);
+  drawer.querySelectorAll('[data-close]').forEach(a => a.addEventListener('click', closeD));
+})();
+</script>
+</body>
+</html>
