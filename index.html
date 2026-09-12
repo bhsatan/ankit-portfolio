@@ -16,21 +16,21 @@
    DESIGN TOKENS — "white-hat lab": sterile, corporate, high-tech
    ============================================================ */
 :root{
-  --bg:#F6F7FA;            /* off-white lab surface */
-  --bg-2:#EEF1F6;
+  --bg:#F7F4FF;            /* soft purple lab surface */
+  --bg-2:#F1ECFF;
   --surface:#FFFFFF;
-  --ink:#0B1220;          /* near-black slate text */
-  --ink-2:#243042;
-  --muted:#5C6677;
-  --faint:#8A93A3;
-  --line:#E3E7EF;         /* hairlines */
-  --line-2:#D5DBE6;
-  --blue:#1F5BF0;         /* primary accent */
-  --blue-2:#0EA5E9;       /* cyan secondary */
-  --crimson:#E11D48;      /* alert accent */
-  --shadow-sm:0 1px 2px rgba(11,18,32,.04), 0 2px 8px rgba(11,18,32,.05);
-  --shadow-md:0 10px 30px -12px rgba(11,18,32,.18), 0 4px 12px rgba(31,91,240,.06);
-  --shadow-lg:0 30px 60px -25px rgba(11,18,32,.28);
+  --ink:#120D1F;          /* near-black plum text */
+  --ink-2:#2A1F3D;
+  --muted:#5E5473;
+  --faint:#8578A6;
+  --line:#E8DEF7;         /* violet hairlines */
+  --line-2:#DCCAFB;
+  --blue:#6D4AFF;         /* primary purple accent */
+  --blue-2:#A855F7;       /* violet secondary */
+  --crimson:#C026D3;      /* magenta alert accent */
+  --shadow-sm:0 1px 2px rgba(77,44,140,.05), 0 2px 10px rgba(109,74,255,.08);
+  --shadow-md:0 12px 30px -12px rgba(109,74,255,.24), 0 6px 18px rgba(168,85,247,.08);
+  --shadow-lg:0 30px 60px -25px rgba(49,26,85,.28);
   --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --sans:'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --maxw:1180px;
@@ -475,8 +475,8 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
             <span class="ln">ANKIT</span>
             <span class="ln">SHARMA</span>
           </h1>
-          <div class="role"><b>Security Analyst</b> — Threat Hunting · Incident Response · SOC</div>
-          <p class="tagline">Dedicated Security Analyst with hands-on experience in threat hunting, incident response, and regulatory compliance across banking infrastructure.</p>
+          <div class="role"><b>Security Analyst</b> · <b>Purple Team / Penetration Tester</b> — Threat Hunting · Adversary Simulation · SOC</div>
+          <p class="tagline">Dedicated purple-team security professional with hands-on experience in threat hunting, incident response, regulatory compliance, and end-to-end penetration testing and adversary emulation for enterprise security assessments.</p>
 
           <div class="hero-meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Noida, UP · India</span>
@@ -530,8 +530,8 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
       <div class="about-grid">
         <div>
           <h2 class="sec-title">Defending banking infrastructure, one signal at a time.</h2>
-          <p class="about-lead">I monitor, hunt, and respond across <em>SIEM, EDR, DLP and WAF</em> stacks — turning noisy telemetry into confirmed, actioned incidents.</p>
-          <p class="about-body">Proficient in SIEM platforms (DNIF Hypercloud, Splunk), endpoint protection, DLP, and WAF technologies. Proven ability to develop and fine-tune detection use cases, perform RBI KRI reporting, and drive SOC efficiency.</p>
+          <p class="about-lead">I monitor, hunt, and respond across <em>SIEM, EDR, DLP and WAF</em> stacks — and I also validate real-world exposure through <em>purple-team operations</em>, offensive security testing, and end-to-end adversary simulation.</p>
+          <p class="about-body">Proficient in SIEM platforms (DNIF Hypercloud, Splunk), endpoint protection, DLP, and WAF technologies, with additional expertise in penetration testing, VAPT, and purple-team validation. In the March–June 2026 engagement, I completed an end-to-end penetration test for an organization, including reconnaissance, exploitation, privilege escalation, and remediation-oriented reporting. This experience strengthened my ability to identify exploitable gaps, validate risk in real-world conditions, and translate findings into actionable security improvements for both technical and executive stakeholders.</p>
         </div>
         <div class="focus-card">
           <h4>// Core Focus</h4>
@@ -555,6 +555,25 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
       <p class="sec-sub">Security operations roles delivered for Paytm Bank's banking infrastructure.</p>
 
       <div class="timeline">
+        <!-- Role 1 -->
+        <div class="tl-item">
+          <span class="tl-node"></span>
+          <div class="xp-card">
+            <div class="xp-top">
+              <div>
+                <div class="xp-role"><span class="xp-co">Penetration Tester</span> — Independent Security Assessment</div>
+              </div>
+              <div class="xp-meta"><span><b>Mar 2026 – Jun 2026</b></span><span>Organization</span></div>
+            </div>
+            <ul class="xp-list">
+              <li>Completed an end-to-end penetration testing engagement for an organization from March 2026 to June 2026, covering reconnaissance, asset discovery, and attack surface mapping.</li>
+              <li>Performed vulnerability assessment and exploitation validation across web applications, internal systems, and network paths to identify real-world security gaps.</li>
+              <li>Tested authentication, authorization, input validation, privilege escalation, and configuration weaknesses to assess practical risk.</li>
+              <li>Documented findings with business impact, technical details, remediation steps, and prioritized risk ratings for stakeholders.</li>
+              <li>Delivered a detailed security report and supported remediation by providing actionable findings and validation of fixes.</li>
+            </ul>
+          </div>
+        </div>
         <!-- Job 1 -->
         <div class="tl-item">
           <span class="tl-node"></span>
@@ -621,7 +640,11 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
             <span class="tag-chip">RBI KRI Reporting</span>
             <span class="tag-chip">Brand Monitoring</span>
             <span class="tag-chip">Vulnerability Assessment</span>
+            <span class="tag-chip">Penetration Testing</span>
+            <span class="tag-chip">Purple Teaming</span>
+            <span class="tag-chip">Adversary Simulation</span>
             <span class="tag-chip">Endpoint Protection (EDR)</span>
+            <span class="tag-chip">Privilege Escalation</span>
           </div>
         </div>
 
@@ -639,6 +662,12 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
             <span class="tag-chip">FireEye ATP</span>
             <span class="tag-chip">Izoolab</span>
             <span class="tag-chip">CloudSEK</span>
+            <span class="tag-chip">Metasploit</span>
+            <span class="tag-chip">NetExec</span>
+            <span class="tag-chip">Kismet</span>
+            <span class="tag-chip">BloodHound</span>
+            <span class="tag-chip">Nmap</span>
+            <span class="tag-chip">Burp Suite</span>
           </div>
         </div>
 
@@ -676,9 +705,16 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
 
         <div class="cert-card">
           <span class="cert-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
-          <div class="cert-title">Security Operations & Defense Analyst</div>
-          <div class="cert-org">Splunk (eLearning) <span class="yr">· 2025</span></div>
-          <div class="cert-desc">Hands-on exposure to SIEM-driven threat detection, event correlation, and SOC workflows. Enhanced cross-platform expertise by aligning Splunk methodologies with DNIF Hypercloud operations.</div>
+          <div class="cert-title">Certificate of Completion — End-to-End Penetration Testing</div>
+          <div class="cert-org">Organization <span class="yr">· Mar 2026 – Jun 2026</span></div>
+          <div class="cert-desc">Completed a full-scope penetration testing engagement with validated findings, exploitation testing, and risk-based remediation guidance. Confirms successful delivery of an end-to-end security assessment.</div>
+        </div>
+
+        <div class="cert-card">
+          <span class="cert-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div class="cert-title">Certificate of Attestation — Detailed Security Assessment Report</div>
+          <div class="cert-org">Organization <span class="yr">· 2026</span></div>
+          <div class="cert-desc">Official attestation confirming the completion of the pentest engagement and the provision of a detailed, client-ready report documenting vulnerabilities, evidence, and remediation recommendations.</div>
         </div>
 
         <div class="cert-card">
@@ -686,6 +722,13 @@ footer{ padding:36px 0 48px; border-top:1px solid var(--line); margin-top:0; }
           <div class="cert-title">Certified Ethical Hacker v12 (CEH)</div>
           <div class="cert-org">EC-Council <span class="yr">· 2024</span></div>
           <div class="cert-desc">Proficient in ethical hacking methodologies: footprinting, scanning, enumeration, and web application security. Hands-on experience with penetration testing, malware threats, and countermeasures via CEH iLabs.</div>
+        </div>
+
+        <div class="cert-card">
+          <span class="cert-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <div class="cert-title">Security Operations & Defense Analyst</div>
+          <div class="cert-org">Splunk (eLearning) <span class="yr">· 2025</span></div>
+          <div class="cert-desc">Hands-on exposure to SIEM-driven threat detection, event correlation, and SOC workflows. Enhanced cross-platform expertise by aligning Splunk methodologies with DNIF Hypercloud operations.</div>
         </div>
       </div>
     </div>
